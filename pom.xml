@@ -19,6 +19,7 @@
 
     <properties>
         <java.version>17</java.version>
+        <javafx.version>17.0.10</javafx.version>
     </properties>
 
     <dependencies>
@@ -33,6 +34,19 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
+        </dependency>
+
+        <!-- JavaFX Dependencies -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-fxml</artifactId>
+            <version>${javafx.version}</version>
         </dependency>
     </dependencies>
 
@@ -63,6 +77,16 @@
                         </goals>
                     </execution>
                 </executions>
+            </plugin>
+            
+            <!-- JavaFX Maven Plugin for packaging/running -->
+            <plugin>
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-maven-plugin</artifactId>
+                <version>0.0.8</version>
+                <configuration>
+                    <mainClass>edu.oakland.csi3370.UI</mainClass>
+                </configuration>
             </plugin>
         </plugins>
     </build>

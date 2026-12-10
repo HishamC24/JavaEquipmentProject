@@ -1,0 +1,11 @@
+package edu.oakland.csi3370.equipment.repository;
+
+import edu.oakland.csi3370.equipment.domain.Reservation;
+import java.util.List;
+import java.util.Optional;
+
+public interface IReservationRepository {
+    Optional<Reservation> findActiveByEquipmentId(Long equipmentId);
+    List<Reservation> findActiveByUserId(Long userId);
+    Reservation save(Reservation reservation);
+}

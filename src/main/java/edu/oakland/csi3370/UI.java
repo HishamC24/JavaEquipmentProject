@@ -33,6 +33,7 @@ import javafx.stage.Stage;
 public class UI extends Application {
 
     private static class ItemRow {
+
         private final String type;
         private final String name;
         private final boolean available;
@@ -138,8 +139,8 @@ public class UI extends Application {
 
         // --- My Items Tab ---
         ObservableList<ItemRow> myItems = FXCollections.observableArrayList(
-            new ItemRow("Camera", "Sony FX3 Cinema Camera", false),
-            new ItemRow("Laptop", "MacBook Pro 16\" M3 Max", false)
+                new ItemRow("Camera", "Sony FX3 Cinema Camera", false),
+                new ItemRow("Laptop", "MacBook Pro 16\" M3 Max", false)
         );
         FilteredList<ItemRow> filteredMyItems = new FilteredList<>(myItems, row -> true);
 
@@ -162,18 +163,18 @@ public class UI extends Application {
 
         // --- View Items Tab ---
         ObservableList<ItemRow> allItems = FXCollections.observableArrayList(
-            new ItemRow("Camera", "Canon EOS R5", true),
-            new ItemRow("Camera", "Sony A7 IV", false),
-            new ItemRow("Mic", "Shure SM7B", true),
-            new ItemRow("Mic", "Rode NTG5 Shotgun", false),
-            new ItemRow("Laptop", "Dell XPS 15", true),
-            new ItemRow("Laptop", "ThinkPad X1 Carbon", false)
+                new ItemRow("Camera", "Canon EOS R5", true),
+                new ItemRow("Camera", "Sony A7 IV", false),
+                new ItemRow("Mic", "Shure SM7B", true),
+                new ItemRow("Mic", "Rode NTG5 Shotgun", false),
+                new ItemRow("Laptop", "Dell XPS 15", true),
+                new ItemRow("Laptop", "ThinkPad X1 Carbon", false)
         );
 
         FilteredList<ItemRow> filteredAllItems = new FilteredList<>(allItems, row -> true);
 
         ComboBox<String> filterBox = new ComboBox<>(
-            FXCollections.observableArrayList("All Items", "Available Items")
+                FXCollections.observableArrayList("All Items", "Available Items")
         );
         filterBox.setValue("All Items");
 

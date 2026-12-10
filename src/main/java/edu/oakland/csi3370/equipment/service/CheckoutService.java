@@ -1,11 +1,19 @@
-package com.csi3370.equipment.service;
+package edu.oakland.csi3370.equipment.service;
 
-import com.csi3370.equipment.domain.*;
-import com.csi3370.equipment.exception.BusinessRuleException;
-import com.csi3370.equipment.exception.ResourceNotFoundException;
-import com.csi3370.equipment.exception.UnauthorizedOperationException;
-import com.csi3370.equipment.notification.INotificationService;
-import com.csi3370.equipment.repository.*;
+import edu.oakland.csi3370.equipment.domain.Checkout;
+import edu.oakland.csi3370.equipment.domain.Equipment;
+import edu.oakland.csi3370.equipment.domain.EquipmentStatus;
+import edu.oakland.csi3370.equipment.domain.Reservation;
+import edu.oakland.csi3370.equipment.domain.Role;
+import edu.oakland.csi3370.equipment.domain.User;
+import edu.oakland.csi3370.equipment.exception.BusinessRuleException;
+import edu.oakland.csi3370.equipment.exception.ResourceNotFoundException;
+import edu.oakland.csi3370.equipment.exception.UnauthorizedOperationException;
+import edu.oakland.csi3370.equipment.notification.INotificationService;
+import edu.oakland.csi3370.equipment.repository.ICheckoutRepository;
+import edu.oakland.csi3370.equipment.repository.IEquipmentRepository;
+import edu.oakland.csi3370.equipment.repository.IReservationRepository;
+import edu.oakland.csi3370.equipment.repository.IUserRepository;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
@@ -25,13 +33,12 @@ public class CheckoutService {
     private final Clock clock;
 
     public CheckoutService(ICheckoutRepository checkoutRepository,
-                           IEquipmentRepository equipmentRepository,
-                           IReservationRepository reservationRepository,
-                           IUserRepository userRepository,
-                           INotificationService notificationService,
-                           ReservationLimitPolicy limitPolicy,
-                           Clock clock) {
-        
+            IEquipmentRepository equipmentRepository,
+            IReservationRepository reservationRepository,
+            IUserRepository userRepository,
+            INotificationService notificationService,
+            ReservationLimitPolicy limitPolicy,
+            Clock clock) {
         this.checkoutRepository = checkoutRepository;
         this.equipmentRepository = equipmentRepository;
         this.reservationRepository = reservationRepository;
@@ -40,7 +47,6 @@ public class CheckoutService {
         this.limitPolicy = limitPolicy;
         this.clock = clock;
     }
-
 
     @Transactional
     public Checkout checkoutEquipment(Long staffId, Long userId, Long equipmentId) {
@@ -63,7 +69,6 @@ public class CheckoutService {
                     + " is not available for checkout (status: " + equipment.getStatus() + ")");
         }
 
-        //so it is not counted twice.
         int used = checkoutRepository.findActiveByUserId(userId).size()
                 + reservationRepository.findActiveByUserId(userId).size()
                 - (reservationToFulfill.isPresent() ? 1 : 0);
@@ -75,7 +80,6 @@ public class CheckoutService {
         LocalDate checkoutDate = LocalDate.now(clock);
         LocalDate dueDate = checkoutDate.plusDays(limitPolicy.getLoanDays(user.getRole()));
 
-  
         reservationToFulfill.ifPresent(reservation -> {
             reservation.fulfill();
             reservationRepository.save(reservation);
@@ -88,17 +92,15 @@ public class CheckoutService {
         return saved;
     }
 
-    /** equipment becomes AVAILABLE after a return. */
     public Checkout returnEquipment(Long staffId, Long checkoutId) {
         return returnEquipment(staffId, checkoutId, false);
     }
 
-    /** staff may flag the item as needing maintenance, in which case it becomes MAINTENANCE. */
     @Transactional
     public Checkout returnEquipment(Long staffId, Long checkoutId, boolean needsMaintenance) {
         requireStaff(staffId);
         Checkout checkout = getCheckout(checkoutId);
-        checkout.markReturned(LocalDate.now(clock)); // throws if already returned
+        checkout.markReturned(LocalDate.now(clock));
 
         Equipment equipment = checkout.getEquipment();
         equipment.setStatus(needsMaintenance ? EquipmentStatus.MAINTENANCE : EquipmentStatus.AVAILABLE);
@@ -112,7 +114,6 @@ public class CheckoutService {
                 .orElseThrow(() -> new ResourceNotFoundException("Checkout " + id + " not found"));
     }
 
-    /** active checkouts with their checkout and due dates. */
     @Transactional(readOnly = true)
     public List<Checkout> getUserCheckouts(Long userId) {
         return checkoutRepository.findActiveByUserId(userId);

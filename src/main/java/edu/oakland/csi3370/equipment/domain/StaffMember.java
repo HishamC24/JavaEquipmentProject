@@ -1,8 +1,9 @@
-package com.csi3370.equipment.domain;
+package edu.oakland.csi3370.equipment.domain;
 
 public class StaffMember extends User {
 
-    protected StaffMember() { }
+    protected StaffMember() {
+    }
 
     public StaffMember(Long userId, String name, String email) {
         super(userId, name, email, Role.STAFF);

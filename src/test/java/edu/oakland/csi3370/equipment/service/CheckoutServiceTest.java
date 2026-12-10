@@ -1,13 +1,13 @@
-package com.csi3370.equipment.service;
+package edu.oakland.csi3370.equipment.service;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-import com.csi3370.equipment.domain.*;
-import com.csi3370.equipment.exception.*;
-import com.csi3370.equipment.notification.INotificationService;
-import com.csi3370.equipment.repository.*;
+import edu.oakland.csi3370.equipment.domain.*;
+import edu.oakland.csi3370.equipment.exception.*;
+import edu.oakland.csi3370.equipment.notification.INotificationService;
+import edu.oakland.csi3370.equipment.repository.*;
 import java.time.*;
 import java.util.List;
 import java.util.Optional;
@@ -23,11 +23,16 @@ class CheckoutServiceTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 7);
 
-    @Mock private ICheckoutRepository checkoutRepository;
-    @Mock private IEquipmentRepository equipmentRepository;
-    @Mock private IReservationRepository reservationRepository;
-    @Mock private IUserRepository userRepository;
-    @Mock private INotificationService notificationService;
+    @Mock
+    private ICheckoutRepository checkoutRepository;
+    @Mock
+    private IEquipmentRepository equipmentRepository;
+    @Mock
+    private IReservationRepository reservationRepository;
+    @Mock
+    private IUserRepository userRepository;
+    @Mock
+    private INotificationService notificationService;
 
     private CheckoutService service;
     private Student student;
@@ -163,8 +168,8 @@ class CheckoutServiceTest {
         when(equipmentRepository.findById(101L)).thenReturn(Optional.of(laptop));
         when(checkoutRepository.findActiveByUserId(1L)).thenReturn(List.of(c1, c1, c1));
 
-        BusinessRuleException ex =
-                assertThrows(BusinessRuleException.class, () -> service.checkoutEquipment(3L, 1L, 101L));
+        BusinessRuleException ex
+                = assertThrows(BusinessRuleException.class, () -> service.checkoutEquipment(3L, 1L, 101L));
 
         assertTrue(ex.getMessage().contains("limit"));
         verify(checkoutRepository, never()).save(any());

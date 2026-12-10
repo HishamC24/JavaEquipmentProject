@@ -1,8 +1,8 @@
-package com.csi3370.equipment.notification;
+package edu.oakland.csi3370.equipment.notification;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.csi3370.equipment.domain.*;
+import edu.oakland.csi3370.equipment.domain.*;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 

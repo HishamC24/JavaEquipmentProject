@@ -1,7 +1,12 @@
-package com.csi3370.equipment.domain;
+package edu.oakland.csi3370.equipment.domain;
 
-import com.csi3370.equipment.exception.BusinessRuleException;
-import jakarta.persistence.*;
+import edu.oakland.csi3370.equipment.exception.BusinessRuleException;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import java.time.LocalDate;
 
 @Entity
@@ -22,9 +27,9 @@ public class Checkout {
     private LocalDate dueDate;
     private LocalDate returnDate;
 
-    protected Checkout() { }
+    protected Checkout() {
+    }
 
-    /** checkout date and due date are recorded at creation. */
     public Checkout(User user, Equipment equipment, LocalDate checkoutDate, LocalDate dueDate) {
         if (dueDate.isBefore(checkoutDate)) {
             throw new BusinessRuleException("Due date cannot be earlier than the checkout date");
@@ -35,12 +40,29 @@ public class Checkout {
         this.dueDate = dueDate;
     }
 
-    public Long getCheckoutId() { return checkoutId; }
-    public User getUser() { return user; }
-    public Equipment getEquipment() { return equipment; }
-    public LocalDate getCheckoutDate() { return checkoutDate; }
-    public LocalDate getDueDate() { return dueDate; }
-    public LocalDate getReturnDate() { return returnDate; }
+    public Long getCheckoutId() {
+        return checkoutId;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public Equipment getEquipment() {
+        return equipment;
+    }
+
+    public LocalDate getCheckoutDate() {
+        return checkoutDate;
+    }
+
+    public LocalDate getDueDate() {
+        return dueDate;
+    }
+
+    public LocalDate getReturnDate() {
+        return returnDate;
+    }
 
     public boolean isActive() {
         return returnDate == null;
@@ -50,7 +72,6 @@ public class Checkout {
         return isActive() && today.isAfter(dueDate);
     }
 
-    /** records the return; a checkout can only be returned once. */
     public void markReturned(LocalDate date) {
         if (!isActive()) {
             throw new BusinessRuleException("Checkout " + checkoutId + " has already been returned");

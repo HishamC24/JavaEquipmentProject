@@ -1,8 +1,8 @@
-package com.csi3370.equipment.domain;
+package edu.oakland.csi3370.equipment.domain;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.csi3370.equipment.exception.BusinessRuleException;
+import edu.oakland.csi3370.equipment.exception.BusinessRuleException;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 

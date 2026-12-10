@@ -1,13 +1,12 @@
-package com.csi3370.equipment.notification;
+package edu.oakland.csi3370.equipment.notification;
 
-import com.csi3370.equipment.domain.Checkout;
-import com.csi3370.equipment.domain.Reservation;
-import com.csi3370.equipment.domain.User;
+import edu.oakland.csi3370.equipment.domain.Checkout;
+import edu.oakland.csi3370.equipment.domain.Reservation;
+import edu.oakland.csi3370.equipment.domain.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-/** Simulated e-mail */
 @Service
 public class EmailNotificationService implements INotificationService {
 

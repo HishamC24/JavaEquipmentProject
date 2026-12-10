@@ -1,10 +1,11 @@
 package edu.oakland.csi3370.equipment.repository;
 
-import edu.oakland.csi3370.equipment.domain.Checkout;
-import edu.oakland.csi3370.equipment.jpa.SpringDataCheckoutRepository;
 import java.util.List;
 import java.util.Optional;
+
 import org.springframework.stereotype.Repository;
+
+import edu.oakland.csi3370.equipment.domain.Checkout;
 
 @Repository
 public class DatabaseCheckoutRepository implements ICheckoutRepository {

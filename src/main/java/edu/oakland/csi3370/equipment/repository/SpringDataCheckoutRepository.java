@@ -1,8 +1,10 @@
-package edu.oakland.csi3370.equipment.jpa;
+package edu.oakland.csi3370.equipment.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
 
 import edu.oakland.csi3370.equipment.domain.Checkout;
-import java.util.List;
-import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface SpringDataCheckoutRepository extends JpaRepository<Checkout, Long> {
 

@@ -1,0 +1,30 @@
+User Story One: Process a Return
+As a staff member, 
+I want to process the return of checked-out equipment, 
+so that the equipment can be used by others again.
+
+Acceptance criteria:
+Staff can return equipment that has an active checkout.
+The checkout is marked as returned and a return date is recorded.
+The equipment status changes from CHECKED_OUT to AVAILABLE.
+The user's active checkout count decreases by one.
+
+
+User Story Two: Reject invalid returns
+As a staff member, 
+I want the system to reject returns for equipment that is not checked out, 
+so that records do not become inconsistent.
+
+Acceptance criteria:
+Returning a non-existent or already-returned checkout produces a clear error (e.g. 404 or 409).
+Equipment status and checkout data stay unchanged after a rejected return.
+
+
+User Story Three: Restrict Returns to Staff 
+As a system owner, 
+I want only authorized staff to process returns, 
+so that students and faculty cannot alter checkout records.
+
+Acceptance criteria:
+A Student or Faculty user attempting a return receives an authorization error (e.g. 403).
+Staff/Admin users can complete the return.

@@ -10,17 +10,19 @@ import org.springframework.transaction.annotation.Transactional;
 import edu.oakland.csi3370.equipment.domain.Equipment;
 import edu.oakland.csi3370.equipment.domain.EquipmentStatus;
 import edu.oakland.csi3370.equipment.domain.Reservation;
+import edu.oakland.csi3370.equipment.domain.Role;
 import edu.oakland.csi3370.equipment.domain.User;
 import edu.oakland.csi3370.equipment.exception.BusinessRuleException;
 import edu.oakland.csi3370.equipment.exception.ResourceNotFoundException;
+import edu.oakland.csi3370.equipment.exception.UnauthorizedOperationException;
 import edu.oakland.csi3370.equipment.notification.INotificationService;
 import edu.oakland.csi3370.equipment.repository.ICheckoutRepository;
 import edu.oakland.csi3370.equipment.repository.IEquipmentRepository;
 import edu.oakland.csi3370.equipment.repository.IReservationRepository;
 import edu.oakland.csi3370.equipment.repository.IUserRepository;
-
+import edu.oakland.csi3370.equipment.exception.UnauthorizedOperationException;
 /**
- * FR-8 Create Reservation.
+ * FR-8 Create Reservation, plus looking up and cancelling reservations (used by the REST API).
  */
 @Service
 public class ReservationService {
@@ -51,8 +53,7 @@ public class ReservationService {
 
     @Transactional
     public Reservation createReservation(Long userId, Long equipmentId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User " + userId + " not found"));
+        User user = findUser(userId);
         Equipment equipment = equipmentRepository.findById(equipmentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Equipment " + equipmentId + " not found"));
 
@@ -90,18 +91,35 @@ public class ReservationService {
         return reservationRepository.findActiveByUserId(userId);
     }
 
-    @Transactional
-    public void cancelReservation(Long equipmentId) {
-        Reservation reservation = reservationRepository.findActiveByEquipmentId(equipmentId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "No active reservation found for equipment " + equipmentId));
-        reservation.cancel();
-        reservationRepository.save(reservation);
+    @Transactional(readOnly = true)
+    public Reservation getReservation(Long reservationId) {
+        return reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation " + reservationId + " not found"));
+    }
 
+    // cancels active reservation
+    @Transactional
+    public Reservation cancelReservation(Long userId, Long reservationId) {
+        User user = findUser(userId);
+        Reservation reservation = getReservation(reservationId);
+
+        boolean isOwner = reservation.getUser().getUserId().equals(userId);
+        if (!isOwner && user.getRole() != Role.STAFF) {
+            throw new UnauthorizedOperationException("Only the user who made reservation " + reservationId
+                    + " or staff may cancel it");
+        }
+
+        reservation.cancel(); // throws BusinessRuleException if it is not active
         Equipment equipment = reservation.getEquipment();
-        if (equipment != null && equipment.getStatus() == EquipmentStatus.RESERVED) {
+        if (equipment.getStatus() == EquipmentStatus.RESERVED) {
             equipment.setStatus(EquipmentStatus.AVAILABLE);
             equipmentRepository.save(equipment);
         }
+        return reservationRepository.save(reservation);
+    }
+
+    private User findUser(Long userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User " + userId + " not found"));
     }
 }

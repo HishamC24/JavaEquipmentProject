@@ -2,9 +2,7 @@ package edu.oakland.csi3370.equipment.dto;
 
 import edu.oakland.csi3370.equipment.domain.EquipmentStatus;
 
-/**
- * FR-7: returned by GET /api/equipment/{id}/availability.
- */
+//FR-7: returned by GET /api/equipment/{id}/availability
 public record EquipmentAvailability(
         Long equipmentId,
         String name,

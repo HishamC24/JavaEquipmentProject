@@ -6,14 +6,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * Keeps reservations in memory while the application runs and gives each new
- * reservation the next id (1, 2, 3, ...).
- */
+//Keeps reservations in memory while the application runs and gives each new reservation the next id 
 public class InMemoryReservationRepository implements IReservationRepository {
 
     private final Map<Long, Reservation> reservationsById = new LinkedHashMap<>();
     private long nextId = 1;
+
+    @Override
+    public Optional<Reservation> findById(Long id) {
+        return Optional.ofNullable(reservationsById.get(id));
+    }
 
     @Override
     public Optional<Reservation> findActiveByEquipmentId(Long equipmentId) {
@@ -39,4 +41,11 @@ public class InMemoryReservationRepository implements IReservationRepository {
         reservationsById.put(reservation.getReservationId(), reservation);
         return reservation;
     }
+
+@Override
+public Optional<Reservation> findById(Long reservationId) {
+    return Optional.ofNullable(
+            reservationsById.get(reservationId));
+}
+
 }

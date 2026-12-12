@@ -14,9 +14,6 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * FR-5 Equipment Administration, FR-6 Search Equipment, FR-7 View Availability.
- */
 @Service
 public class EquipmentService {
 
@@ -28,7 +25,6 @@ public class EquipmentService {
         this.userRepository = userRepository;
     }
 
-    // ---------------------------------------------------------------- FR-5
 
     @Transactional
     public Equipment addEquipment(Long staffId, Long equipmentId, String name, String type,
@@ -50,11 +46,7 @@ public class EquipmentService {
         return equipmentRepository.save(equipment);
     }
 
-    /**
-     * Updates the fields that are not null. Staff may only move equipment between
-     * AVAILABLE and MAINTENANCE; RESERVED and CHECKED_OUT are controlled by the
-     * reservation and checkout workflows so their records stay consistent (NFR-5).
-     */
+
     @Transactional
     public Equipment updateEquipment(Long staffId, Long equipmentId, String name, String type,
             EquipmentStatus status) {
@@ -81,7 +73,6 @@ public class EquipmentService {
         return equipmentRepository.save(equipment);
     }
 
-    // ---------------------------------------------------------------- FR-6
 
     /**
      * @param type          optional equipment type filter (case-insensitive); null/blank = all types
@@ -106,7 +97,6 @@ public class EquipmentService {
                 .orElseThrow(() -> new ResourceNotFoundException("Equipment " + equipmentId + " not found"));
     }
 
-    // ---------------------------------------------------------------- FR-7
 
     @Transactional(readOnly = true)
     public EquipmentAvailability getAvailability(Long equipmentId) {
@@ -131,7 +121,6 @@ public class EquipmentService {
         };
     }
 
-    // ---------------------------------------------------------------- helpers
 
     private void requireStaff(Long staffId) {
         User staff = userRepository.findById(staffId)

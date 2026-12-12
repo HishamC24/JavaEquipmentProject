@@ -27,6 +27,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
@@ -124,7 +125,7 @@ public class UI extends Application {
         }
     }
 
-    // Services are created by EquipmentReservationApplication (plain constructor injection).
+    // constructor injection
     private EquipmentService equipmentService;
     private ReservationService reservationService;
     private CheckoutService checkoutService;
@@ -337,11 +338,19 @@ public class UI extends Application {
     }
 
     private void syncActionButtons() {
-        boolean anySelected = allItems.stream().anyMatch(row -> row.selectedProperty().get());
-        reserveButton.setDisable(!anySelected);
-        boolean isStaff = currentUser() != null && currentUser().getRole() == Role.STAFF;
-        checkoutButton.setDisable(!anySelected || !isStaff);
-    }
+    boolean anySelected = allItems.stream()
+            .anyMatch(row -> row.selectedProperty().get());
+
+    boolean anyAvailableSelected = allItems.stream()
+            .anyMatch(row -> row.selectedProperty().get()
+                    && row.available());
+
+    boolean isStaff = currentUser() != null
+            && currentUser().getRole() == Role.STAFF;
+
+    reserveButton.setDisable(!anyAvailableSelected);
+    checkoutButton.setDisable(!anySelected || !isStaff);
+}
 
     private void syncMyItemButtons() {
         if (returnButton != null) {
@@ -403,7 +412,7 @@ public class UI extends Application {
                 continue;
             }
             try {
-                reservationService.cancelReservation(row.equipmentId());
+                reservationService.cancelReservation(currentUser().getUserId(), row.reservationId());
                 cancelled.add(row.name());
             } catch (RuntimeException ex) {
                 failed.add(row.name() + ": " + ex.getMessage());
@@ -430,15 +439,45 @@ public class UI extends Application {
      * authorization.
      */
     private void checkoutSelected() {
-        User user = currentUser();
-        if (user == null) {
-            return;
-        }
-        Long staffId = users.stream()
-                .filter(u -> u.getRole() == Role.STAFF)
-                .map(User::getUserId)
-                .findFirst()
-                .orElse(user.getUserId());
+        
+User staff = currentUser();
+
+if (staff == null || staff.getRole() != Role.STAFF) {
+    showMessage(Alert.AlertType.WARNING,
+            "Unauthorized", "Only staff can check out equipment.");
+    return;
+}
+
+List<String> borrowerChoices = users.stream()
+        .filter(u -> u.getRole() == Role.STUDENT
+                || u.getRole() == Role.FACULTY)
+        .map(u -> u.getUserId() + " - " + u.getName())
+        .toList();
+
+if (borrowerChoices.isEmpty()) {
+    showMessage(Alert.AlertType.WARNING,
+            "Checkout", "No eligible borrowers found.");
+    return;
+}
+
+ChoiceDialog<String> dialog = new ChoiceDialog<>(
+        borrowerChoices.get(0), borrowerChoices);
+
+dialog.setTitle("Checkout Equipment");
+dialog.setHeaderText("Select the borrower");
+dialog.setContentText("Borrower:");
+
+String selectedBorrower = dialog.showAndWait().orElse(null);
+
+if (selectedBorrower == null) {
+    return;
+}
+
+Long borrowerId = Long.valueOf(
+        selectedBorrower.split(" - ", 2)[0]);
+
+Long staffId = staff.getUserId();
+
 
         List<String> checkedOut = new ArrayList<>();
         List<String> failed = new ArrayList<>();
@@ -447,7 +486,7 @@ public class UI extends Application {
                 continue;
             }
             try {
-                checkoutService.checkoutEquipment(staffId, user.getUserId(), row.equipmentId());
+                checkoutService.checkoutEquipment(staffId, borrowerId, row.equipmentId());
                 checkedOut.add(row.name());
             } catch (RuntimeException ex) {
                 failed.add(row.name() + ": " + ex.getMessage());
@@ -613,12 +652,19 @@ public class UI extends Application {
             private final CheckBox checkBox = new CheckBox();
 
             {
-                checkBox.setOnAction(e -> {
-                    ItemRow row = getTableRow() == null ? null : getTableRow().getItem();
-                    if (row != null && row.available()) {
-                        row.selectedProperty().set(checkBox.isSelected());
-                    }
-                });
+                
+checkBox.setOnAction(e -> {
+    ItemRow row = getTableRow() == null ? null : getTableRow().getItem();
+
+    if (row != null && (row.available()
+            || (currentUser() != null
+            && currentUser().getRole() == Role.STAFF
+            && "Reserved".equals(row.statusText())))) {
+
+        row.selectedProperty().set(checkBox.isSelected());
+    }
+});
+
             }
 
             @Override
@@ -629,12 +675,15 @@ public class UI extends Application {
                     return;
                 }
                 ItemRow row = getTableRow().getItem();
-                if (!row.available()) {
-                    setGraphic(null);
-                } else {
-                    checkBox.setSelected(Boolean.TRUE.equals(item));
-                    setGraphic(checkBox);
-                }
+               if (!row.available()
+        && !(currentUser() != null
+        && currentUser().getRole() == Role.STAFF
+        && "Reserved".equals(row.statusText()))) {
+    setGraphic(null);
+} else {
+    checkBox.setSelected(Boolean.TRUE.equals(item));
+    setGraphic(checkBox);
+}
             }
         });
         double selectW = fitColumnToHeader(selectCol);
@@ -786,7 +835,6 @@ public class UI extends Application {
         });
         userBox.setValue(userBox.getItems().get(0));
 
-        // Load every item first so the columns can be sized to the longest name.
         loadManageItems();
 
         Tab myItemsTab = new Tab("My Items", buildMyItemsContent(searchField));

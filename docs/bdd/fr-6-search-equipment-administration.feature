@@ -1,5 +1,4 @@
-Feature: Search equipment
-
+Feature: FR-6 Search Equipment
   Background:
     Given the catalog contains:
       | Id  | Name          | Type   | Status      |

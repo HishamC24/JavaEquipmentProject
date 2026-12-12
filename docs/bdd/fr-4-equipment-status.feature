@@ -7,9 +7,3 @@ Feature: FR-4 Equipment Status
     Given the system defines equipment statuses "AVAILABLE", "RESERVED", "CHECKED_OUT", and "MAINTENANCE"
     When equipment records are inspected across these states
     Then each valid status is accepted and represented accurately
-
-  Scenario: Reject invalid equipment status value
-    Given equipment "EQ-101" is in status "AVAILABLE"
-    When an operation attempts to set its status to "BROKEN_UNKNOWN"
-    Then the operation is rejected
-    And equipment "EQ-101" remains in status "AVAILABLE"

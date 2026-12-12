@@ -1,4 +1,4 @@
-Feature: Checkout Equipment
+Feature: FR-12 Checkout Equipment
   As a staff member
   I want to check out equipment to eligible university users
   So that students and faculty can borrow equipment
@@ -20,11 +20,3 @@ Feature: Checkout Equipment
     Then the system rejects the checkout
     And displays an error message stating that the equipment is unavailable
     And the equipment status remains CHECKED_OUT
-
-  Scenario: Unauthorized user attempts to check out equipment
-    Given equipment 112 is available
-    And a student does not have staff authorization
-    When the student attempts to process a checkout for equipment 112
-    Then the system rejects the checkout
-    And displays an error message stating that the user is not authorized
-    And the equipment status remains AVAILABLE

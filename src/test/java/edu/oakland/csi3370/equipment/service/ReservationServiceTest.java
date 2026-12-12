@@ -32,6 +32,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import edu.oakland.csi3370.equipment.exception.UnauthorizedOperationException;
 
 @ExtendWith(MockitoExtension.class)
 class ReservationServiceTest {
@@ -217,4 +218,60 @@ class ReservationServiceTest {
         assertEquals(List.of(reservation), result);
         verify(reservationRepository).findActiveByUserId(USER_ID);
     }
+
+@Test
+void cancelReservation_success() {
+    Reservation reservation = someReservation();
+
+    when(reservationRepository.findById(1L))
+            .thenReturn(Optional.of(reservation));
+    when(reservationRepository.save(reservation))
+            .thenReturn(reservation);
+
+    Reservation result =
+            reservationService.cancelReservation(USER_ID, 1L);
+
+    assertEquals(ReservationStatus.CANCELLED, result.getStatus());
+    assertEquals(EquipmentStatus.AVAILABLE,
+            result.getEquipment().getStatus());
+
+    verify(reservationRepository).save(reservation);
+    verify(equipmentRepository).save(reservation.getEquipment());
+}
+
+@Test
+void cancelReservation_wrongUser_isRejected() {
+    Reservation reservation = someReservation();
+
+    when(reservationRepository.findById(1L))
+            .thenReturn(Optional.of(reservation));
+
+    assertThrows(UnauthorizedOperationException.class,
+            () -> reservationService.cancelReservation(99L, 1L));
+
+    assertEquals(ReservationStatus.ACTIVE, reservation.getStatus());
+    verify(reservationRepository, never()).save(any());
+    verify(equipmentRepository, never()).save(any());
+}
+
+@Test
+void cancelReservation_inactive_isRejected() {
+    Reservation reservation = someReservation();
+    reservation.fulfill();
+    reservation.getEquipment().setStatus(EquipmentStatus.CHECKED_OUT);
+
+    when(reservationRepository.findById(1L))
+            .thenReturn(Optional.of(reservation));
+
+    assertThrows(BusinessRuleException.class,
+            () -> reservationService.cancelReservation(USER_ID, 1L));
+
+    assertEquals(ReservationStatus.FULFILLED, reservation.getStatus());
+    assertEquals(EquipmentStatus.CHECKED_OUT,
+            reservation.getEquipment().getStatus());
+
+    verify(reservationRepository, never()).save(any());
+    verify(equipmentRepository, never()).save(any());
+}
+
 }

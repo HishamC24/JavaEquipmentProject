@@ -22,6 +22,9 @@ import edu.oakland.csi3370.equipment.service.CheckoutService;
 import edu.oakland.csi3370.equipment.service.EquipmentService;
 import edu.oakland.csi3370.equipment.service.ReservationLimitPolicy;
 import edu.oakland.csi3370.equipment.service.ReservationService;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Properties;
 
 /**
  * Creates the application's objects and connects them with plain constructor
@@ -42,7 +45,15 @@ public class EquipmentReservationApplication {
     public EquipmentReservationApplication() {
         CheckoutConfiguration configuration = new CheckoutConfiguration();
         Clock clock = configuration.clock();
-        ReservationLimitPolicy limitPolicy = configuration.reservationLimitPolicy();
+        Properties properties = loadProperties();
+        ReservationLimitPolicy limitPolicy = configuration.reservationLimitPolicy(
+            Integer.parseInt(properties.getProperty("equipment.student.max-active", "3")),
+            Integer.parseInt(properties.getProperty("equipment.student.loan-days", "7")),
+            Integer.parseInt(properties.getProperty("equipment.faculty.max-active", "5")),
+            Integer.parseInt(properties.getProperty("equipment.faculty.loan-days", "14")),
+            Integer.parseInt(properties.getProperty("equipment.staff.max-active", "10")),
+            Integer.parseInt(properties.getProperty("equipment.staff.loan-days", "14"))
+);
 
         IEquipmentRepository equipmentRepository = new InMemoryEquipmentRepository();
         IReservationRepository reservationRepository = new InMemoryReservationRepository();
@@ -101,4 +112,23 @@ public class EquipmentReservationApplication {
     public CheckoutService getCheckoutService() {
         return checkoutService;
     }
+
+private static Properties loadProperties() {
+    Properties properties = new Properties();
+
+    try (InputStream input = EquipmentReservationApplication.class
+            .getResourceAsStream("/application.properties")) {
+
+        if (input != null) {
+            properties.load(input);
+        }
+
+    } catch (IOException e) {
+        throw new IllegalStateException(
+                "Unable to load application.properties", e);
+    }
+
+    return properties;
+}
+
 }

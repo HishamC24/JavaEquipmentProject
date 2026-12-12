@@ -39,4 +39,11 @@ public class InMemoryReservationRepository implements IReservationRepository {
         reservationsById.put(reservation.getReservationId(), reservation);
         return reservation;
     }
+
+@Override
+public Optional<Reservation> findById(Long reservationId) {
+    return Optional.ofNullable(
+            reservationsById.get(reservationId));
+}
+
 }

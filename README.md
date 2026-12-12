@@ -1,3 +1,5 @@
+Repository link: <https://github.com/HishamC24/JavaEquipmentProject>
+
 # How to run
 
 ## UI run
@@ -8,4 +10,4 @@ mvn clean javafx:run
 
 mvn clean test
 
-*(you can also run either without `clean`)*
+_(you can also run either without `clean`)_

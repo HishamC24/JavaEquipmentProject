@@ -16,7 +16,7 @@ Feature: FR-2 View User Activity
     Then the response returns an empty set of reservations and active checkouts
 
   Scenario: Completed returns are excluded from active checkouts
-    Given a user previously checked out equipment "EQ-305"
-    And equipment "EQ-305" has already been returned
+    Given a user previously checked out equipment "305"
+    And equipment "305" has already been returned
     When the user requests their active checkouts
-    Then equipment "EQ-305" is not listed as an active checkout
+    Then equipment "305" is not listed as an active checkout

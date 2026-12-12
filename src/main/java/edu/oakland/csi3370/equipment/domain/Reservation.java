@@ -1,5 +1,7 @@
 package edu.oakland.csi3370.equipment.domain;
 
+import java.time.LocalDate;
+
 import edu.oakland.csi3370.equipment.exception.BusinessRuleException;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -9,7 +11,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import java.time.LocalDate;
 
 @Entity
 @Table(name = "reservations")
@@ -30,7 +31,8 @@ public class Reservation {
     @Enumerated(EnumType.STRING)
     private ReservationStatus status;
 
-    protected Reservation() { }
+    protected Reservation() {
+    }
 
     public Reservation(User user, Equipment equipment, LocalDate reservationDate) {
         this.user = user;
@@ -39,11 +41,25 @@ public class Reservation {
         this.status = ReservationStatus.ACTIVE;
     }
 
-    public Long getReservationId() { return reservationId; }
-    public User getUser() { return user; }
-    public Equipment getEquipment() { return equipment; }
-    public LocalDate getReservationDate() { return reservationDate; }
-    public ReservationStatus getStatus() { return status; }
+    public Long getReservationId() {
+        return reservationId;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public Equipment getEquipment() {
+        return equipment;
+    }
+
+    public LocalDate getReservationDate() {
+        return reservationDate;
+    }
+
+    public ReservationStatus getStatus() {
+        return status;
+    }
 
     public boolean isActive() {
         return status == ReservationStatus.ACTIVE;

@@ -1,6 +1,13 @@
 package edu.oakland.csi3370;
 
 import static org.hamcrest.Matchers.hasSize;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -9,13 +16,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.MediaType;
-import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.web.servlet.MockMvc;
 
 // springboot and calls rest endpoints
 @SpringBootTest(classes = RestApiApplication.class)
@@ -29,7 +29,6 @@ class RestApiTest {
 
     @Autowired
     private MockMvc mvc;
-
 
     @Test
     void listEquipment_returnsAllSampleItems() throws Exception {
@@ -65,8 +64,8 @@ class RestApiTest {
     @Test
     void addEquipment_asStaff_returns201() throws Exception {
         mvc.perform(post("/api/equipment").header("X-Staff-Id", STAFF)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"equipmentId\": 109, \"name\": \"GoPro Hero 12\", \"type\": \"Camera\"}"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"equipmentId\": 109, \"name\": \"GoPro Hero 12\", \"type\": \"Camera\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.equipmentId").value(109))
                 .andExpect(jsonPath("$.status").value("AVAILABLE"));
@@ -77,24 +76,24 @@ class RestApiTest {
     @Test
     void addEquipment_asStudent_returns403() throws Exception {
         mvc.perform(post("/api/equipment").header("X-Staff-Id", STUDENT)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"equipmentId\": 109, \"name\": \"GoPro\", \"type\": \"Camera\"}"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"equipmentId\": 109, \"name\": \"GoPro\", \"type\": \"Camera\"}"))
                 .andExpect(status().isForbidden());
     }
 
     @Test
     void addEquipment_missingName_returns400() throws Exception {
         mvc.perform(post("/api/equipment").header("X-Staff-Id", STAFF)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"equipmentId\": 109, \"type\": \"Camera\"}"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"equipmentId\": 109, \"type\": \"Camera\"}"))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
     void addEquipment_withoutStaffHeader_returns400() throws Exception {
         mvc.perform(post("/api/equipment")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"equipmentId\": 109, \"name\": \"GoPro\", \"type\": \"Camera\"}"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"equipmentId\": 109, \"name\": \"GoPro\", \"type\": \"Camera\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Missing request header X-Staff-Id"));
     }
@@ -102,19 +101,18 @@ class RestApiTest {
     @Test
     void updateEquipment_asStaff_changesName() throws Exception {
         mvc.perform(put("/api/equipment/101").header("X-Staff-Id", STAFF)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\": \"Canon EOS R5 (Kit)\"}"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\": \"Canon EOS R5 (Kit)\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Canon EOS R5 (Kit)"))
                 .andExpect(jsonPath("$.type").value("Camera"));
     }
 
-
     @Test
     void reservation_createGetListCancel() throws Exception {
         String body = mvc.perform(post("/api/reservations")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"userId\": 2, \"equipmentId\": 101}"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"userId\": 2, \"equipmentId\": 101}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("ACTIVE"))
                 .andExpect(jsonPath("$.equipmentName").value("Canon EOS R5"))
@@ -143,8 +141,8 @@ class RestApiTest {
     @Test
     void reserveCheckedOutItem_returns409() throws Exception {
         mvc.perform(post("/api/reservations")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"userId\": 1, \"equipmentId\": 102}"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"userId\": 1, \"equipmentId\": 102}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.error").value("Conflict"));
     }
@@ -152,8 +150,8 @@ class RestApiTest {
     @Test
     void cancelSomeoneElsesReservation_returns403() throws Exception {
         String body = mvc.perform(post("/api/reservations")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"userId\": 2, \"equipmentId\": 103}"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"userId\": 2, \"equipmentId\": 103}"))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         long id = ((Number) JsonPath.read(body, "$.reservationId")).longValue();
@@ -168,12 +166,11 @@ class RestApiTest {
                 .andExpect(status().isNotFound());
     }
 
-
     @Test
     void checkoutThenReturn() throws Exception {
         String body = mvc.perform(post("/api/checkouts").header("X-Staff-Id", STAFF)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"userId\": 2, \"equipmentId\": 103}"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"userId\": 2, \"equipmentId\": 103}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.active").value(true))
                 .andReturn().getResponse().getContentAsString();
@@ -186,7 +183,6 @@ class RestApiTest {
         mvc.perform(get("/api/equipment/103/availability"))
                 .andExpect(jsonPath("$.availableForReservation").value(true));
     }
-
 
     @Test
     void userRoleAndActivity() throws Exception {

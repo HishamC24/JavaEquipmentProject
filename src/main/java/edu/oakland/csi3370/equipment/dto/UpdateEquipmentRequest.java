@@ -6,4 +6,6 @@ import edu.oakland.csi3370.equipment.domain.EquipmentStatus;
 public record UpdateEquipmentRequest(
         String name,
         String type,
-        EquipmentStatus status) { }
+        EquipmentStatus status) {
+
+}

@@ -1,13 +1,21 @@
 package edu.oakland.csi3370.equipment.service;
 
+import java.util.List;
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import static org.mockito.ArgumentMatchers.any;
+import org.mockito.Mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import edu.oakland.csi3370.equipment.domain.Equipment;
 import edu.oakland.csi3370.equipment.domain.EquipmentStatus;
@@ -19,13 +27,6 @@ import edu.oakland.csi3370.equipment.exception.ResourceNotFoundException;
 import edu.oakland.csi3370.equipment.exception.UnauthorizedOperationException;
 import edu.oakland.csi3370.equipment.repository.IEquipmentRepository;
 import edu.oakland.csi3370.equipment.repository.IUserRepository;
-import java.util.List;
-import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 class EquipmentServiceTest {
@@ -50,7 +51,6 @@ class EquipmentServiceTest {
         when(userRepository.findById(STAFF_ID))
                 .thenReturn(Optional.of(new StaffMember(STAFF_ID, "Sam Staff", "sam@oakland.edu")));
     }
-
 
     @Test
     void addEquipment_staffAddsNewEquipment_savesAsAvailable() {
@@ -147,8 +147,6 @@ class EquipmentServiceTest {
                         EquipmentStatus.CHECKED_OUT));
         verify(equipmentRepository, never()).save(any());
     }
-
-
 
     @Test
     void updateEquipment_changesNameTypeAndStatus() {
@@ -247,7 +245,6 @@ class EquipmentServiceTest {
         verify(equipmentRepository, never()).findById(any());
     }
 
-
     @Test
     void searchEquipment_byType_usesTypeQuery() {
         Equipment laptop = new Equipment(101L, "Dell", "Laptop", EquipmentStatus.AVAILABLE);
@@ -293,7 +290,6 @@ class EquipmentServiceTest {
         assertTrue(results.isEmpty());
         verify(equipmentRepository).findAll();
     }
-
 
     @Test
     void getAvailability_availableEquipment_isReservableAndCheckoutable() {

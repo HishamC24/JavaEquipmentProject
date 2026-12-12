@@ -338,19 +338,19 @@ public class UI extends Application {
     }
 
     private void syncActionButtons() {
-    boolean anySelected = allItems.stream()
-            .anyMatch(row -> row.selectedProperty().get());
+        boolean anySelected = allItems.stream()
+                .anyMatch(row -> row.selectedProperty().get());
 
-    boolean anyAvailableSelected = allItems.stream()
-            .anyMatch(row -> row.selectedProperty().get()
-                    && row.available());
+        boolean anyAvailableSelected = allItems.stream()
+                .anyMatch(row -> row.selectedProperty().get()
+                        && row.available());
 
-    boolean isStaff = currentUser() != null
-            && currentUser().getRole() == Role.STAFF;
+        boolean isStaff = currentUser() != null
+                && currentUser().getRole() == Role.STAFF;
 
-    reserveButton.setDisable(!anyAvailableSelected);
-    checkoutButton.setDisable(!anySelected || !isStaff);
-}
+        reserveButton.setDisable(!anyAvailableSelected);
+        checkoutButton.setDisable(!anySelected || !isStaff);
+    }
 
     private void syncMyItemButtons() {
         if (returnButton != null) {
@@ -439,45 +439,44 @@ public class UI extends Application {
      * authorization.
      */
     private void checkoutSelected() {
-        
-User staff = currentUser();
 
-if (staff == null || staff.getRole() != Role.STAFF) {
-    showMessage(Alert.AlertType.WARNING,
-            "Unauthorized", "Only staff can check out equipment.");
-    return;
-}
+        User staff = currentUser();
 
-List<String> borrowerChoices = users.stream()
-        .filter(u -> u.getRole() == Role.STUDENT
-                || u.getRole() == Role.FACULTY)
-        .map(u -> u.getUserId() + " - " + u.getName())
-        .toList();
+        if (staff == null || staff.getRole() != Role.STAFF) {
+            showMessage(Alert.AlertType.WARNING,
+                    "Unauthorized", "Only staff can check out equipment.");
+            return;
+        }
 
-if (borrowerChoices.isEmpty()) {
-    showMessage(Alert.AlertType.WARNING,
-            "Checkout", "No eligible borrowers found.");
-    return;
-}
+        List<String> borrowerChoices = users.stream()
+                .filter(u -> u.getRole() == Role.STUDENT
+                        || u.getRole() == Role.FACULTY)
+                .map(u -> u.getUserId() + " - " + u.getName())
+                .toList();
 
-ChoiceDialog<String> dialog = new ChoiceDialog<>(
-        borrowerChoices.get(0), borrowerChoices);
+        if (borrowerChoices.isEmpty()) {
+            showMessage(Alert.AlertType.WARNING,
+                    "Checkout", "No eligible borrowers found.");
+            return;
+        }
 
-dialog.setTitle("Checkout Equipment");
-dialog.setHeaderText("Select the borrower");
-dialog.setContentText("Borrower:");
+        ChoiceDialog<String> dialog = new ChoiceDialog<>(
+                borrowerChoices.get(0), borrowerChoices);
 
-String selectedBorrower = dialog.showAndWait().orElse(null);
+        dialog.setTitle("Checkout Equipment");
+        dialog.setHeaderText("Select the borrower");
+        dialog.setContentText("Borrower:");
 
-if (selectedBorrower == null) {
-    return;
-}
+        String selectedBorrower = dialog.showAndWait().orElse(null);
 
-Long borrowerId = Long.valueOf(
-        selectedBorrower.split(" - ", 2)[0]);
+        if (selectedBorrower == null) {
+            return;
+        }
 
-Long staffId = staff.getUserId();
+        Long borrowerId = Long.valueOf(
+                selectedBorrower.split(" - ", 2)[0]);
 
+        Long staffId = staff.getUserId();
 
         List<String> checkedOut = new ArrayList<>();
         List<String> failed = new ArrayList<>();
@@ -652,18 +651,18 @@ Long staffId = staff.getUserId();
             private final CheckBox checkBox = new CheckBox();
 
             {
-                
-checkBox.setOnAction(e -> {
-    ItemRow row = getTableRow() == null ? null : getTableRow().getItem();
 
-    if (row != null && (row.available()
-            || (currentUser() != null
-            && currentUser().getRole() == Role.STAFF
-            && "Reserved".equals(row.statusText())))) {
+                checkBox.setOnAction(e -> {
+                    ItemRow row = getTableRow() == null ? null : getTableRow().getItem();
 
-        row.selectedProperty().set(checkBox.isSelected());
-    }
-});
+                    if (row != null && (row.available()
+                            || (currentUser() != null
+                            && currentUser().getRole() == Role.STAFF
+                            && "Reserved".equals(row.statusText())))) {
+
+                        row.selectedProperty().set(checkBox.isSelected());
+                    }
+                });
 
             }
 
@@ -675,15 +674,15 @@ checkBox.setOnAction(e -> {
                     return;
                 }
                 ItemRow row = getTableRow().getItem();
-               if (!row.available()
-        && !(currentUser() != null
-        && currentUser().getRole() == Role.STAFF
-        && "Reserved".equals(row.statusText()))) {
-    setGraphic(null);
-} else {
-    checkBox.setSelected(Boolean.TRUE.equals(item));
-    setGraphic(checkBox);
-}
+                if (!row.available()
+                        && !(currentUser() != null
+                        && currentUser().getRole() == Role.STAFF
+                        && "Reserved".equals(row.statusText()))) {
+                    setGraphic(null);
+                } else {
+                    checkBox.setSelected(Boolean.TRUE.equals(item));
+                    setGraphic(checkBox);
+                }
             }
         });
         double selectW = fitColumnToHeader(selectCol);

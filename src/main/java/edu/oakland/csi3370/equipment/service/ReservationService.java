@@ -18,7 +18,7 @@ import edu.oakland.csi3370.equipment.repository.ICheckoutRepository;
 import edu.oakland.csi3370.equipment.repository.IEquipmentRepository;
 import edu.oakland.csi3370.equipment.repository.IReservationRepository;
 import edu.oakland.csi3370.equipment.repository.IUserRepository;
-
+import edu.oakland.csi3370.equipment.exception.UnauthorizedOperationException;
 /**
  * FR-8 Create Reservation.
  */
@@ -90,18 +90,39 @@ public class ReservationService {
         return reservationRepository.findActiveByUserId(userId);
     }
 
-    @Transactional
-    public void cancelReservation(Long equipmentId) {
-        Reservation reservation = reservationRepository.findActiveByEquipmentId(equipmentId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "No active reservation found for equipment " + equipmentId));
-        reservation.cancel();
-        reservationRepository.save(reservation);
+   
 
-        Equipment equipment = reservation.getEquipment();
-        if (equipment != null && equipment.getStatus() == EquipmentStatus.RESERVED) {
-            equipment.setStatus(EquipmentStatus.AVAILABLE);
-            equipmentRepository.save(equipment);
-        }
+@Transactional
+public Reservation cancelReservation(Long userId, Long reservationId) {
+
+    Reservation reservation = reservationRepository
+            .findById(reservationId)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                    "Reservation " + reservationId + " not found"));
+
+    if (!reservation.getUser().getUserId().equals(userId)) {
+        throw new UnauthorizedOperationException(
+                "You cannot cancel another user's reservation");
     }
+
+    if (!reservation.isActive()) {
+        throw new BusinessRuleException(
+                "Reservation cannot be canceled");
+    }
+
+    Equipment equipment = reservation.getEquipment();
+
+    if (equipment.getStatus() != EquipmentStatus.RESERVED) {
+        throw new BusinessRuleException(
+                "Equipment is not reserved");
+    }
+
+    reservation.cancel();
+    equipment.setStatus(EquipmentStatus.AVAILABLE);
+
+    equipmentRepository.save(equipment);
+
+    return reservationRepository.save(reservation);
+}
+
 }

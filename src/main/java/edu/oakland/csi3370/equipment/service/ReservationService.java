@@ -1,5 +1,12 @@
 package edu.oakland.csi3370.equipment.service;
 
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import edu.oakland.csi3370.equipment.domain.Equipment;
 import edu.oakland.csi3370.equipment.domain.EquipmentStatus;
 import edu.oakland.csi3370.equipment.domain.Reservation;
@@ -11,11 +18,6 @@ import edu.oakland.csi3370.equipment.repository.ICheckoutRepository;
 import edu.oakland.csi3370.equipment.repository.IEquipmentRepository;
 import edu.oakland.csi3370.equipment.repository.IReservationRepository;
 import edu.oakland.csi3370.equipment.repository.IUserRepository;
-import java.time.Clock;
-import java.time.LocalDate;
-import java.util.List;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * FR-8 Create Reservation.
@@ -80,9 +82,26 @@ public class ReservationService {
         return saved;
     }
 
-    /** Active reservations for one user (shown on the UI's My Items tab). */
+    /**
+     * Active reservations for one user (shown on the UI's My Items tab).
+     */
     @Transactional(readOnly = true)
     public List<Reservation> getUserReservations(Long userId) {
         return reservationRepository.findActiveByUserId(userId);
+    }
+
+    @Transactional
+    public void cancelReservation(Long equipmentId) {
+        Reservation reservation = reservationRepository.findActiveByEquipmentId(equipmentId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No active reservation found for equipment " + equipmentId));
+        reservation.cancel();
+        reservationRepository.save(reservation);
+
+        Equipment equipment = reservation.getEquipment();
+        if (equipment != null && equipment.getStatus() == EquipmentStatus.RESERVED) {
+            equipment.setStatus(EquipmentStatus.AVAILABLE);
+            equipmentRepository.save(equipment);
+        }
     }
 }

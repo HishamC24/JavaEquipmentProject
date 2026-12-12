@@ -7,9 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * Keeps equipment in memory while the application runs.
- */
+// Keeps equipment in memory while the application runs.
 public class InMemoryEquipmentRepository implements IEquipmentRepository {
 
     private final Map<Long, Equipment> equipmentById = new LinkedHashMap<>();

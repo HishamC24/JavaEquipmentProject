@@ -125,7 +125,7 @@ public class UI extends Application {
         }
     }
 
-    // Services are created by EquipmentReservationApplication (plain constructor injection).
+    // constructor injection
     private EquipmentService equipmentService;
     private ReservationService reservationService;
     private CheckoutService checkoutService;
@@ -835,7 +835,6 @@ checkBox.setOnAction(e -> {
         });
         userBox.setValue(userBox.getItems().get(0));
 
-        // Load every item first so the columns can be sized to the longest name.
         loadManageItems();
 
         Tab myItemsTab = new Tab("My Items", buildMyItemsContent(searchField));

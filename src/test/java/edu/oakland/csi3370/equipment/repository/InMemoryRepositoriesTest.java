@@ -61,6 +61,8 @@ class InMemoryRepositoriesTest {
         assertEquals(1L, first.getReservationId());
         assertEquals(2L, second.getReservationId());
         assertSame(first, repo.findActiveByEquipmentId(101L).orElseThrow());
+        assertSame(second, repo.findById(2L).orElseThrow());
+        assertTrue(repo.findById(99L).isEmpty());
         assertEquals(List.of(first), repo.findActiveByUserId(1L));
 
         first.cancel();

@@ -7,9 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * Keeps users in memory while the application runs.
- */
+//Keeps users in memory while the application runs.
+
 public class InMemoryUserRepository implements IUserRepository {
 
     private final Map<Long, User> usersById = new LinkedHashMap<>();

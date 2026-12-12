@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface IReservationRepository {
+    Optional<Reservation> findById(Long id);
     Optional<Reservation> findActiveByEquipmentId(Long equipmentId);
     List<Reservation> findActiveByUserId(Long userId);
     Reservation save(Reservation reservation);

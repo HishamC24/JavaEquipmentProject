@@ -95,7 +95,7 @@ public class UI extends Application {
         }
     }
 
-    // Services are created by EquipmentReservationApplication (plain constructor injection).
+    // constructor injection
     private EquipmentService equipmentService;
     private ReservationService reservationService;
     private CheckoutService checkoutService;
@@ -194,9 +194,8 @@ public class UI extends Application {
         return userBox.getValue();
     }
 
-    // ------------------------------------------------------------------ data loading
 
-    /** FR-6 (search by type / available only) and FR-7 (availability shown per item). */
+    //only available items
     private void loadAllItems() {
         String type = ALL_TYPES.equals(typeBox.getValue()) ? null : typeBox.getValue();
         boolean availableOnly = "Available Items".equals(filterBox.getValue());
@@ -213,7 +212,6 @@ public class UI extends Application {
         syncReserveButton();
     }
 
-    /** Active reservations and checkouts of the signed-in user. */
     private void loadMyItems() {
         List<ItemRow> rows = new ArrayList<>();
         User user = currentUser();
@@ -232,7 +230,7 @@ public class UI extends Application {
         myItems.setAll(rows);
     }
 
-    /** Every item, for the staff-only Manage Equipment tab (FR-5). */
+    // Every item
     private void loadManageItems() {
         manageItems.setAll(equipmentService.searchEquipment(null, false).stream()
                 .map(e -> new ItemRow(e.getEquipmentId(), e.getType(), e.getName(),
@@ -265,9 +263,8 @@ public class UI extends Application {
         reserveButton.setDisable(!anySelected);
     }
 
-    // ------------------------------------------------------------------ actions
 
-    /** FR-8: reserve every selected item for the signed-in user. */
+    //reserve item
     private void reserveSelected() {
         User user = currentUser();
         List<String> reserved = new ArrayList<>();
@@ -307,7 +304,6 @@ public class UI extends Application {
         alert.showAndWait();
     }
 
-    // ------------------------------------------------------------------ tabs
 
     private VBox buildMyItemsContent(TextField searchField) {
         FilteredList<ItemRow> filteredMyItems = new FilteredList<>(myItems, row -> true);
@@ -417,7 +413,6 @@ public class UI extends Application {
         return content;
     }
 
-    /** FR-5: staff add and update equipment. */
     private VBox buildManageContent() {
         TableView<ItemRow> table = new TableView<>(manageItems);
         TableColumn<ItemRow, String> idCol = textColumn("ID", ItemRow::idText);
@@ -501,7 +496,6 @@ public class UI extends Application {
         }
     }
 
-    // ------------------------------------------------------------------ window
 
     @Override
     public void init() {
@@ -532,7 +526,6 @@ public class UI extends Application {
         });
         userBox.setValue(userBox.getItems().get(0));
 
-        // Load every item first so the columns can be sized to the longest name.
         loadManageItems();
 
         Tab myItemsTab = new Tab("My Items", buildMyItemsContent(searchField));

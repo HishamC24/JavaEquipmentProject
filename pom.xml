@@ -20,6 +20,8 @@
     <properties>
         <java.version>17</java.version>
         <javafx.version>17.0.10</javafx.version>
+        <!-- Class that mvn spring-boot:run starts (FR-17 REST API) -->
+        <start-class>edu.oakland.csi3370.RestApiApplication</start-class>
     </properties>
 
     <dependencies>

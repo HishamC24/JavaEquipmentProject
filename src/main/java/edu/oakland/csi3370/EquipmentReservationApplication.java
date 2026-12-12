@@ -24,8 +24,8 @@ import java.util.List;
 
 /**
  * Creates the application's objects and connects them with plain constructor
- * injection (no framework container). Services only see the repository
- * interfaces; this is the one place that picks the in-memory implementations.
+ * injection (no framework container). Services only see the repository interfaces.
+ * this is the one place that picks the in-memory implementations.
  */
 public class EquipmentReservationApplication {
 
@@ -61,11 +61,20 @@ public class EquipmentReservationApplication {
      */
     public static EquipmentReservationApplication withSampleData() {
         EquipmentReservationApplication app = new EquipmentReservationApplication();
-        app.userRepository.add(new Student(SAMPLE_STUDENT_ID, "Alice Student", "alice@oakland.edu"));
-        app.userRepository.add(new Faculty(SAMPLE_FACULTY_ID, "Bob Faculty", "bob@oakland.edu"));
-        app.userRepository.add(new StaffMember(SAMPLE_STAFF_ID, "Carol Staff", "carol@oakland.edu"));
+        loadSampleData(app.userRepository, app.equipmentService, app.checkoutService);
+        return app;
+    }
 
-        EquipmentService equipment = app.equipmentService;
+    /**
+     * Adds the sample users, equipment and checkouts. Used by the JavaFX UI
+     * (withSampleData) and by the REST API (RestApiApplication).
+     */
+    public static void loadSampleData(InMemoryUserRepository users, EquipmentService equipment,
+            CheckoutService checkouts) {
+        users.add(new Student(SAMPLE_STUDENT_ID, "Alice Student", "alice@oakland.edu"));
+        users.add(new Faculty(SAMPLE_FACULTY_ID, "Bob Faculty", "bob@oakland.edu"));
+        users.add(new StaffMember(SAMPLE_STAFF_ID, "Carol Staff", "carol@oakland.edu"));
+
         equipment.addEquipment(SAMPLE_STAFF_ID, 101L, "Canon EOS R5", "Camera", EquipmentStatus.AVAILABLE);
         equipment.addEquipment(SAMPLE_STAFF_ID, 102L, "Sony A7 IV", "Camera", EquipmentStatus.AVAILABLE);
         equipment.addEquipment(SAMPLE_STAFF_ID, 103L, "Shure SM7B", "Mic", EquipmentStatus.AVAILABLE);
@@ -75,13 +84,11 @@ public class EquipmentReservationApplication {
         equipment.addEquipment(SAMPLE_STAFF_ID, 107L, "Sony FX3 Cinema Camera", "Camera", EquipmentStatus.AVAILABLE);
         equipment.addEquipment(SAMPLE_STAFF_ID, 108L, "MacBook Pro 16\" M3 Max", "Laptop", EquipmentStatus.AVAILABLE);
 
-        CheckoutService checkouts = app.checkoutService;
         checkouts.checkoutEquipment(SAMPLE_STAFF_ID, SAMPLE_STUDENT_ID, 107L);
         checkouts.checkoutEquipment(SAMPLE_STAFF_ID, SAMPLE_STUDENT_ID, 108L);
         checkouts.checkoutEquipment(SAMPLE_STAFF_ID, SAMPLE_FACULTY_ID, 102L);
         checkouts.checkoutEquipment(SAMPLE_STAFF_ID, SAMPLE_FACULTY_ID, 104L);
         checkouts.checkoutEquipment(SAMPLE_STAFF_ID, SAMPLE_FACULTY_ID, 106L);
-        return app;
     }
 
     public List<User> getUsers() {

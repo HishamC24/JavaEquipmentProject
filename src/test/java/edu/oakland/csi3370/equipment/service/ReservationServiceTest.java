@@ -13,9 +13,11 @@ import edu.oakland.csi3370.equipment.domain.Equipment;
 import edu.oakland.csi3370.equipment.domain.EquipmentStatus;
 import edu.oakland.csi3370.equipment.domain.Reservation;
 import edu.oakland.csi3370.equipment.domain.ReservationStatus;
+import edu.oakland.csi3370.equipment.domain.StaffMember;
 import edu.oakland.csi3370.equipment.domain.Student;
 import edu.oakland.csi3370.equipment.exception.BusinessRuleException;
 import edu.oakland.csi3370.equipment.exception.ResourceNotFoundException;
+import edu.oakland.csi3370.equipment.exception.UnauthorizedOperationException;
 import edu.oakland.csi3370.equipment.notification.INotificationService;
 import edu.oakland.csi3370.equipment.repository.ICheckoutRepository;
 import edu.oakland.csi3370.equipment.repository.IEquipmentRepository;
@@ -57,14 +59,13 @@ class ReservationServiceTest {
     @BeforeEach
     void setUp() {
         Clock fixedClock = Clock.fixed(Instant.parse("2026-12-11T15:00:00Z"), ZoneId.of("UTC"));
-        // Student limit = 3 active reservations/checkouts
         ReservationLimitPolicy policy = new ReservationLimitPolicy(3, 7, 5, 14, 10, 14);
         reservationService = new ReservationService(reservationRepository, equipmentRepository,
                 userRepository, checkoutRepository, notificationService, policy, fixedClock);
         student = new Student(USER_ID, "Stu Dent", "stu@oakland.edu");
     }
 
-    // Real objects instead of Mockito mocks: Mockito can't mock classes on Java 24.
+
     private Checkout someCheckout() {
         Equipment other = new Equipment(900L, "Other", "Camera", EquipmentStatus.CHECKED_OUT);
         return new Checkout(student, other, TODAY, TODAY.plusDays(7));
@@ -216,5 +217,93 @@ class ReservationServiceTest {
 
         assertEquals(List.of(reservation), result);
         verify(reservationRepository).findActiveByUserId(USER_ID);
+    }
+
+    // ------------------------------------------------------------ get / cancel
+
+    private static final Long RESERVATION_ID = 5L;
+
+    @Test
+    void getReservation_found_returnsIt() {
+        Reservation reservation = someReservation();
+        when(reservationRepository.findById(RESERVATION_ID)).thenReturn(Optional.of(reservation));
+
+        assertSame(reservation, reservationService.getReservation(RESERVATION_ID));
+    }
+
+    @Test
+    void getReservation_unknownId_throwsNotFound() {
+        when(reservationRepository.findById(RESERVATION_ID)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> reservationService.getReservation(RESERVATION_ID));
+    }
+
+    @Test
+    void cancelReservation_byOwner_cancelsAndFreesEquipment() {
+        Equipment equipment = new Equipment(EQUIPMENT_ID, "Dell", "Laptop", EquipmentStatus.RESERVED);
+        Reservation reservation = new Reservation(student, equipment, TODAY);
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(student));
+        when(reservationRepository.findById(RESERVATION_ID)).thenReturn(Optional.of(reservation));
+        when(reservationRepository.save(reservation)).thenReturn(reservation);
+
+        Reservation result = reservationService.cancelReservation(USER_ID, RESERVATION_ID);
+
+        assertEquals(ReservationStatus.CANCELLED, result.getStatus());
+        assertEquals(EquipmentStatus.AVAILABLE, equipment.getStatus());
+        verify(equipmentRepository).save(equipment);
+        verify(reservationRepository).save(reservation);
+    }
+
+    @Test
+    void cancelReservation_byStaff_isAllowedForAnotherUsersReservation() {
+        StaffMember staff = new StaffMember(30L, "Sam Staff", "sam@oakland.edu");
+        Equipment equipment = new Equipment(EQUIPMENT_ID, "Dell", "Laptop", EquipmentStatus.RESERVED);
+        Reservation reservation = new Reservation(student, equipment, TODAY);
+        when(userRepository.findById(30L)).thenReturn(Optional.of(staff));
+        when(reservationRepository.findById(RESERVATION_ID)).thenReturn(Optional.of(reservation));
+        when(reservationRepository.save(reservation)).thenReturn(reservation);
+
+        Reservation result = reservationService.cancelReservation(30L, RESERVATION_ID);
+
+        assertEquals(ReservationStatus.CANCELLED, result.getStatus());
+        assertEquals(EquipmentStatus.AVAILABLE, equipment.getStatus());
+    }
+
+    @Test
+    void cancelReservation_byAnotherStudent_isRejected() {
+        Student other = new Student(11L, "Other", "other@oakland.edu");
+        Equipment equipment = new Equipment(EQUIPMENT_ID, "Dell", "Laptop", EquipmentStatus.RESERVED);
+        Reservation reservation = new Reservation(student, equipment, TODAY);
+        when(userRepository.findById(11L)).thenReturn(Optional.of(other));
+        when(reservationRepository.findById(RESERVATION_ID)).thenReturn(Optional.of(reservation));
+
+        assertThrows(UnauthorizedOperationException.class,
+                () -> reservationService.cancelReservation(11L, RESERVATION_ID));
+        assertEquals(ReservationStatus.ACTIVE, reservation.getStatus());
+        assertEquals(EquipmentStatus.RESERVED, equipment.getStatus());
+        verify(reservationRepository, never()).save(any());
+        verify(equipmentRepository, never()).save(any());
+    }
+
+    @Test
+    void cancelReservation_alreadyCancelled_isRejected() {
+        Equipment equipment = new Equipment(EQUIPMENT_ID, "Dell", "Laptop", EquipmentStatus.AVAILABLE);
+        Reservation reservation = new Reservation(student, equipment, TODAY);
+        reservation.cancel();
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(student));
+        when(reservationRepository.findById(RESERVATION_ID)).thenReturn(Optional.of(reservation));
+
+        assertThrows(BusinessRuleException.class,
+                () -> reservationService.cancelReservation(USER_ID, RESERVATION_ID));
+        verify(reservationRepository, never()).save(any());
+    }
+
+    @Test
+    void cancelReservation_unknownUser_throwsNotFound() {
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> reservationService.cancelReservation(USER_ID, RESERVATION_ID));
+        verify(reservationRepository, never()).findById(any());
     }
 }

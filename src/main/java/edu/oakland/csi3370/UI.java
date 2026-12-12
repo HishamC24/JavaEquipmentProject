@@ -52,22 +52,35 @@ public class UI extends Application {
     private static class ItemRow {
 
         private final Long equipmentId;
+        private final Long checkoutId;
         private final String type;
         private final String name;
         private final String statusText;
         private final boolean available;
+        private final boolean returnable;
         private final BooleanProperty selected = new SimpleBooleanProperty(false);
 
         ItemRow(Long equipmentId, String type, String name, String statusText, boolean available) {
+            this(equipmentId, null, type, name, statusText, available, false);
+        }
+
+        ItemRow(Long equipmentId, Long checkoutId, String type, String name, String statusText,
+                boolean available, boolean returnable) {
             this.equipmentId = equipmentId;
+            this.checkoutId = checkoutId;
             this.type = type;
             this.name = name;
             this.statusText = statusText;
             this.available = available;
+            this.returnable = returnable;
         }
 
         public Long equipmentId() {
             return equipmentId;
+        }
+
+        public Long checkoutId() {
+            return checkoutId;
         }
 
         public String idText() {
@@ -84,6 +97,10 @@ public class UI extends Application {
 
         public boolean available() {
             return available;
+        }
+
+        public boolean returnable() {
+            return returnable;
         }
 
         public String statusText() {
@@ -109,6 +126,7 @@ public class UI extends Application {
     private ComboBox<String> filterBox;
     private ComboBox<String> typeBox;
     private Button reserveButton;
+    private Button returnButton;
 
     private double measureTextWidth(String value, boolean bold) {
         Text text = new Text(value == null ? "" : value);
@@ -183,10 +201,14 @@ public class UI extends Application {
 
     private static String statusLabel(EquipmentStatus status) {
         return switch (status) {
-            case AVAILABLE -> "Available";
-            case RESERVED -> "Reserved";
-            case CHECKED_OUT -> "Checked Out";
-            case MAINTENANCE -> "Maintenance";
+            case AVAILABLE ->
+                "Available";
+            case RESERVED ->
+                "Reserved";
+            case CHECKED_OUT ->
+                "Checked Out";
+            case MAINTENANCE ->
+                "Maintenance";
         };
     }
 
@@ -195,8 +217,10 @@ public class UI extends Application {
     }
 
     // ------------------------------------------------------------------ data loading
-
-    /** FR-6 (search by type / available only) and FR-7 (availability shown per item). */
+    /**
+     * FR-6 (search by type / available only) and FR-7 (availability shown per
+     * item).
+     */
     private void loadAllItems() {
         String type = ALL_TYPES.equals(typeBox.getValue()) ? null : typeBox.getValue();
         boolean availableOnly = "Available Items".equals(filterBox.getValue());
@@ -213,7 +237,9 @@ public class UI extends Application {
         syncReserveButton();
     }
 
-    /** Active reservations and checkouts of the signed-in user. */
+    /**
+     * Active reservations and checkouts of the signed-in user.
+     */
     private void loadMyItems() {
         List<ItemRow> rows = new ArrayList<>();
         User user = currentUser();
@@ -225,14 +251,19 @@ public class UI extends Application {
             }
             for (Checkout c : checkoutService.getUserCheckouts(user.getUserId())) {
                 Equipment e = c.getEquipment();
-                rows.add(new ItemRow(e.getEquipmentId(), e.getType(), e.getName(),
-                        "Checked out, due " + c.getDueDate(), false));
+                ItemRow row = new ItemRow(e.getEquipmentId(), c.getCheckoutId(), e.getType(), e.getName(),
+                        "Checked out, due " + c.getDueDate(), false, c.isActive());
+                row.selectedProperty().addListener((obs, oldVal, newVal) -> syncReturnButton());
+                rows.add(row);
             }
         }
         myItems.setAll(rows);
+        syncReturnButton();
     }
 
-    /** Every item, for the staff-only Manage Equipment tab (FR-5). */
+    /**
+     * Every item, for the staff-only Manage Equipment tab (FR-5).
+     */
     private void loadManageItems() {
         manageItems.setAll(equipmentService.searchEquipment(null, false).stream()
                 .map(e -> new ItemRow(e.getEquipmentId(), e.getType(), e.getName(),
@@ -265,9 +296,19 @@ public class UI extends Application {
         reserveButton.setDisable(!anySelected);
     }
 
-    // ------------------------------------------------------------------ actions
+    private void syncReturnButton() {
+        if (returnButton == null) {
+            return;
+        }
+        boolean anySelected = myItems.stream()
+                .anyMatch(row -> row.returnable() && row.selectedProperty().get());
+        returnButton.setDisable(!anySelected);
+    }
 
-    /** FR-8: reserve every selected item for the signed-in user. */
+    // ------------------------------------------------------------------ actions
+    /**
+     * FR-8: reserve every selected item for the signed-in user.
+     */
     private void reserveSelected() {
         User user = currentUser();
         List<String> reserved = new ArrayList<>();
@@ -299,6 +340,42 @@ public class UI extends Application {
                 "Reservation", message.toString());
     }
 
+    /**
+     * FR-14: return every selected checked-out item via staff checkout service.
+     */
+    private void returnSelected() {
+        User user = currentUser();
+        Long actorId = user == null ? null : user.getUserId();
+        List<String> returned = new ArrayList<>();
+        List<String> failed = new ArrayList<>();
+
+        for (ItemRow row : myItems) {
+            if (!row.returnable() || !row.selectedProperty().get()) {
+                continue;
+            }
+            try {
+                checkoutService.returnEquipment(actorId, row.checkoutId());
+                returned.add(row.name());
+            } catch (RuntimeException ex) {
+                failed.add(row.name() + ": " + ex.getMessage());
+            }
+        }
+        refreshAll();
+
+        StringBuilder message = new StringBuilder();
+        if (!returned.isEmpty()) {
+            message.append("Returned:\n  ").append(String.join("\n  ", returned));
+        }
+        if (!failed.isEmpty()) {
+            if (message.length() > 0) {
+                message.append("\n\n");
+            }
+            message.append("Could not return:\n  ").append(String.join("\n  ", failed));
+        }
+        showMessage(failed.isEmpty() ? Alert.AlertType.INFORMATION : Alert.AlertType.WARNING,
+                "Return Equipment", message.toString());
+    }
+
     private void showMessage(Alert.AlertType type, String title, String message) {
         Alert alert = new Alert(type);
         alert.setTitle(title);
@@ -308,14 +385,46 @@ public class UI extends Application {
     }
 
     // ------------------------------------------------------------------ tabs
-
     private VBox buildMyItemsContent(TextField searchField) {
         FilteredList<ItemRow> filteredMyItems = new FilteredList<>(myItems, row -> true);
-        searchField.textProperty().addListener((obs, oldText, newText) ->
-                filteredMyItems.setPredicate(row -> matchesQuery(row, newText, false)));
+        searchField.textProperty().addListener((obs, oldText, newText)
+                -> filteredMyItems.setPredicate(row -> matchesQuery(row, newText, false)));
 
         TableView<ItemRow> myItemsTable = new TableView<>(filteredMyItems);
+        myItemsTable.setEditable(true);
         myItemsTable.setPlaceholder(new Label("You have no reservations or checkouts."));
+
+        TableColumn<ItemRow, Boolean> selectCol = new TableColumn<>("Select");
+        selectCol.setCellValueFactory(data -> data.getValue().selectedProperty());
+        selectCol.setCellFactory(col -> new TableCell<>() {
+            private final CheckBox checkBox = new CheckBox();
+
+            {
+                checkBox.setOnAction(e -> {
+                    ItemRow row = getTableRow() == null ? null : getTableRow().getItem();
+                    if (row != null && row.returnable()) {
+                        row.selectedProperty().set(checkBox.isSelected());
+                    }
+                });
+            }
+
+            @Override
+            protected void updateItem(Boolean item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || getTableRow() == null || getTableRow().getItem() == null) {
+                    setGraphic(null);
+                    return;
+                }
+                ItemRow row = getTableRow().getItem();
+                if (!row.returnable()) {
+                    setGraphic(null);
+                } else {
+                    checkBox.setSelected(Boolean.TRUE.equals(item));
+                    setGraphic(checkBox);
+                }
+            }
+        });
+        double selectW = fitColumnToHeader(selectCol);
 
         TableColumn<ItemRow, String> myTypeCol = textColumn("Item Type", ItemRow::type);
         double myTypeW = fitColumnToLongestItem(myTypeCol, manageItems, ItemRow::type);
@@ -326,11 +435,18 @@ public class UI extends Application {
         TableColumn<ItemRow, String> myStatusCol = textColumn("Status", ItemRow::statusText);
         double myStatusW = measureTextWidth("Checked out, due 2026-12-31", false) + 36;
 
-        myItemsTable.getColumns().addAll(myTypeCol, myNameCol, myStatusCol);
-        lockWidthsWithoutExtraColumn(myItemsTable, myTypeW, myNameW, myStatusW);
+        myItemsTable.getColumns().addAll(selectCol, myTypeCol, myNameCol, myStatusCol);
+        lockWidthsWithoutExtraColumn(myItemsTable, selectW, myTypeW, myNameW, myStatusW);
         VBox.setVgrow(myItemsTable, Priority.ALWAYS);
 
-        VBox content = new VBox(8, myItemsTable);
+        returnButton = new Button("Return Selected Items");
+        returnButton.setDisable(true);
+        returnButton.setOnAction(e -> returnSelected());
+
+        HBox bottomBar = new HBox(returnButton);
+        bottomBar.setAlignment(Pos.CENTER_RIGHT);
+
+        VBox content = new VBox(8, myItemsTable, bottomBar);
         content.setPadding(new Insets(10));
         return content;
     }
@@ -417,7 +533,9 @@ public class UI extends Application {
         return content;
     }
 
-    /** FR-5: staff add and update equipment. */
+    /**
+     * FR-5: staff add and update equipment.
+     */
     private VBox buildManageContent() {
         TableView<ItemRow> table = new TableView<>(manageItems);
         TableColumn<ItemRow, String> idCol = textColumn("ID", ItemRow::idText);
@@ -451,13 +569,13 @@ public class UI extends Application {
         });
 
         Button addButton = new Button("Add");
-        addButton.setOnAction(e -> runStaffAction("Equipment added", () ->
-                equipmentService.addEquipment(currentUser().getUserId(), parseId(idField.getText()),
+        addButton.setOnAction(e -> runStaffAction("Equipment added", ()
+                -> equipmentService.addEquipment(currentUser().getUserId(), parseId(idField.getText()),
                         nameField.getText(), typeField.getText(), statusField.getValue())));
 
         Button updateButton = new Button("Update");
-        updateButton.setOnAction(e -> runStaffAction("Equipment updated", () ->
-                equipmentService.updateEquipment(currentUser().getUserId(), parseId(idField.getText()),
+        updateButton.setOnAction(e -> runStaffAction("Equipment updated", ()
+                -> equipmentService.updateEquipment(currentUser().getUserId(), parseId(idField.getText()),
                         nameField.getText(), typeField.getText(), statusField.getValue())));
 
         Button clearButton = new Button("Clear");
@@ -502,7 +620,6 @@ public class UI extends Application {
     }
 
     // ------------------------------------------------------------------ window
-
     @Override
     public void init() {
         EquipmentReservationApplication app = EquipmentReservationApplication.withSampleData();

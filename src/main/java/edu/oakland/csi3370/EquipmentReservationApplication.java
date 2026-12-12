@@ -1,5 +1,8 @@
 package edu.oakland.csi3370;
 
+import java.time.Clock;
+import java.util.List;
+
 import edu.oakland.csi3370.equipment.domain.EquipmentStatus;
 import edu.oakland.csi3370.equipment.domain.Faculty;
 import edu.oakland.csi3370.equipment.domain.StaffMember;
@@ -19,8 +22,6 @@ import edu.oakland.csi3370.equipment.service.CheckoutService;
 import edu.oakland.csi3370.equipment.service.EquipmentService;
 import edu.oakland.csi3370.equipment.service.ReservationLimitPolicy;
 import edu.oakland.csi3370.equipment.service.ReservationService;
-import java.time.Clock;
-import java.util.List;
 
 /**
  * Creates the application's objects and connects them with plain constructor
@@ -57,7 +58,8 @@ public class EquipmentReservationApplication {
     }
 
     /**
-     * Same items the UI used to hard-code, now created through the real services.
+     * Same items the UI used to hard-code, now created through the real
+     * services.
      */
     public static EquipmentReservationApplication withSampleData() {
         EquipmentReservationApplication app = new EquipmentReservationApplication();

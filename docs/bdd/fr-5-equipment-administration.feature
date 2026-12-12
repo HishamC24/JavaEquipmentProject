@@ -1,4 +1,4 @@
-Feature: Equipment administration
+Feature: FR-5 Equipment administration
   Staff manage the equipment catalog.
 
   Scenario: Staff adds new equipment
@@ -19,12 +19,12 @@ Feature: Equipment administration
   Scenario: Student tries to add equipment
     Given the user "student1" has the role STUDENT
     When "student1" tries to add equipment "101"
-    Then the request is rejected as unauthorized
+    Then the option to add equipment is not available as they “Manage Equipment” tab is not   available for students
     And no equipment is saved
 
   Scenario: Staff adds equipment with a duplicate id
-    Given the user "staff1" has the role STAFF
+    Given the user "staff" has the role STAFF
     And equipment "101" already exists
-    When "staff1" tries to add equipment "101"
+    When "staff" tries to add equipment "101"
     Then the request is rejected because the equipment already exists
     And no equipment is saved

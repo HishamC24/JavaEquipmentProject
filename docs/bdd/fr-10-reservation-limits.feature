@@ -1,4 +1,4 @@
-Feature: Reservation Limits
+Feature: FR-10 Reservation Limits
   As a student
   I want the system to enforce reservation limits
   So that equipment is distributed fairly among users

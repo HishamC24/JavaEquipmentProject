@@ -1,4 +1,4 @@
-Feature: Prevent Invalid Reservation
+Feature: FR-9 Prevent Invalid Reservation
   As a student
   I want the system to prevent invalid reservations
   So that I cannot reserve unavailable equipment
@@ -21,5 +21,5 @@ Feature: Prevent Invalid Reservation
     Given equipment 103 is already checked out
     When a student attempts to reserve equipment 103
     Then the system rejects the reservation
-    And displays an error message stating that the equipment is unavailable
+    And does not allow them to select the equipment
     And the equipment status remains CHECKED_OUT

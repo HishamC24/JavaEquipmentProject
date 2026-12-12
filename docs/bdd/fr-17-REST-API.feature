@@ -1,4 +1,4 @@
-Feature: REST API
+Feature: FR-17 REST API
   As a client application,
   I want to use the system's main operations through REST endpoints that send and receive JSON,
   so that the system can be used from outside the JavaFX interface.

@@ -20,9 +20,10 @@ import edu.oakland.csi3370.equipment.repository.ICheckoutRepository;
 import edu.oakland.csi3370.equipment.repository.IEquipmentRepository;
 import edu.oakland.csi3370.equipment.repository.IReservationRepository;
 import edu.oakland.csi3370.equipment.repository.IUserRepository;
-import edu.oakland.csi3370.equipment.exception.UnauthorizedOperationException;
+
 /**
- * FR-8 Create Reservation, plus looking up and cancelling reservations (used by the REST API).
+ * FR-8 Create Reservation, plus looking up and cancelling reservations (used by
+ * the REST API).
  */
 @Service
 public class ReservationService {

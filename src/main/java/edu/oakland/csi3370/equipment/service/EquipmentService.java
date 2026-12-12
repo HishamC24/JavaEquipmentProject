@@ -1,5 +1,10 @@
 package edu.oakland.csi3370.equipment.service;
 
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import edu.oakland.csi3370.equipment.domain.Equipment;
 import edu.oakland.csi3370.equipment.domain.EquipmentStatus;
 import edu.oakland.csi3370.equipment.domain.Role;
@@ -10,9 +15,6 @@ import edu.oakland.csi3370.equipment.exception.ResourceNotFoundException;
 import edu.oakland.csi3370.equipment.exception.UnauthorizedOperationException;
 import edu.oakland.csi3370.equipment.repository.IEquipmentRepository;
 import edu.oakland.csi3370.equipment.repository.IUserRepository;
-import java.util.List;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class EquipmentService {
@@ -24,7 +26,6 @@ public class EquipmentService {
         this.equipmentRepository = equipmentRepository;
         this.userRepository = userRepository;
     }
-
 
     @Transactional
     public Equipment addEquipment(Long staffId, Long equipmentId, String name, String type,
@@ -45,7 +46,6 @@ public class EquipmentService {
         Equipment equipment = new Equipment(equipmentId, name.trim(), type.trim(), initialStatus);
         return equipmentRepository.save(equipment);
     }
-
 
     @Transactional
     public Equipment updateEquipment(Long staffId, Long equipmentId, String name, String type,
@@ -73,9 +73,9 @@ public class EquipmentService {
         return equipmentRepository.save(equipment);
     }
 
-
     /**
-     * @param type          optional equipment type filter (case-insensitive); null/blank = all types
+     * @param type optional equipment type filter (case-insensitive); null/blank
+     * = all types
      * @param availableOnly when true, only AVAILABLE equipment is returned
      */
     @Transactional(readOnly = true)
@@ -97,7 +97,6 @@ public class EquipmentService {
                 .orElseThrow(() -> new ResourceNotFoundException("Equipment " + equipmentId + " not found"));
     }
 
-
     @Transactional(readOnly = true)
     public EquipmentAvailability getAvailability(Long equipmentId) {
         Equipment equipment = getEquipment(equipmentId);
@@ -114,13 +113,16 @@ public class EquipmentService {
 
     private String availabilityMessage(EquipmentStatus status) {
         return switch (status) {
-            case AVAILABLE -> "Available for reservation or checkout";
-            case RESERVED -> "Reserved; only the reserving user can check it out";
-            case CHECKED_OUT -> "Currently checked out";
-            case MAINTENANCE -> "Under maintenance";
+            case AVAILABLE ->
+                "Available for reservation or checkout";
+            case RESERVED ->
+                "Reserved; only the reserving user can check it out";
+            case CHECKED_OUT ->
+                "Currently checked out";
+            case MAINTENANCE ->
+                "Under maintenance";
         };
     }
-
 
     private void requireStaff(Long staffId) {
         User staff = userRepository.findById(staffId)

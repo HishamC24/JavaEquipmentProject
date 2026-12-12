@@ -10,4 +10,6 @@ public record EquipmentAvailability(
         EquipmentStatus status,
         boolean availableForReservation,
         boolean availableForCheckout,
-        String message) { }
+        String message) {
+
+}

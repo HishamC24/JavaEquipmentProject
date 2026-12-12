@@ -1,15 +1,5 @@
 package edu.oakland.csi3370;
 
-import edu.oakland.csi3370.equipment.repository.DatabaseCheckoutRepository;
-import edu.oakland.csi3370.equipment.repository.ICheckoutRepository;
-import edu.oakland.csi3370.equipment.repository.IEquipmentRepository;
-import edu.oakland.csi3370.equipment.repository.IReservationRepository;
-import edu.oakland.csi3370.equipment.repository.InMemoryCheckoutRepository;
-import edu.oakland.csi3370.equipment.repository.InMemoryEquipmentRepository;
-import edu.oakland.csi3370.equipment.repository.InMemoryReservationRepository;
-import edu.oakland.csi3370.equipment.repository.InMemoryUserRepository;
-import edu.oakland.csi3370.equipment.service.CheckoutService;
-import edu.oakland.csi3370.equipment.service.EquipmentService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.SpringBootConfiguration;
@@ -22,19 +12,31 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 
+import edu.oakland.csi3370.equipment.repository.DatabaseCheckoutRepository;
+import edu.oakland.csi3370.equipment.repository.ICheckoutRepository;
+import edu.oakland.csi3370.equipment.repository.IEquipmentRepository;
+import edu.oakland.csi3370.equipment.repository.IReservationRepository;
+import edu.oakland.csi3370.equipment.repository.InMemoryCheckoutRepository;
+import edu.oakland.csi3370.equipment.repository.InMemoryEquipmentRepository;
+import edu.oakland.csi3370.equipment.repository.InMemoryReservationRepository;
+import edu.oakland.csi3370.equipment.repository.InMemoryUserRepository;
+import edu.oakland.csi3370.equipment.service.CheckoutService;
+import edu.oakland.csi3370.equipment.service.EquipmentService;
+
 /**
  * FR-17: starts the REST API with Spring Boot on http://localhost:8080.
  *
  * Spring creates the controllers and services and injects them through their
- * constructors. The repositories are the same in-memory ones the JavaFX UI uses,
- * loaded with the same sample data, so the database setup is switched off here.
+ * constructors. The repositories are the same in-memory ones the JavaFX UI
+ * uses, loaded with the same sample data, so the database setup is switched off
+ * here.
  */
 @SpringBootConfiguration
 @EnableAutoConfiguration(exclude = {
-        DataSourceAutoConfiguration.class,
-        HibernateJpaAutoConfiguration.class,
-        JpaRepositoriesAutoConfiguration.class,
-        H2ConsoleAutoConfiguration.class})
+    DataSourceAutoConfiguration.class,
+    HibernateJpaAutoConfiguration.class,
+    JpaRepositoriesAutoConfiguration.class,
+    H2ConsoleAutoConfiguration.class})
 @ComponentScan(basePackages = "edu.oakland.csi3370.equipment",
         excludeFilters = @ComponentScan.Filter(
                 type = FilterType.ASSIGNABLE_TYPE, classes = DatabaseCheckoutRepository.class))

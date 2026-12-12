@@ -5,8 +5,8 @@ Feature: FR-3 Equipment Information
 
   Scenario: Retrieve complete equipment record fields
     Given equipment exists with ID "101", name "Canon EOS R7", type "Camera", status "AVAILABLE", and availability true
-    When equipment "EQ-101" is retrieved
-    Then the record contains ID "EQ-101"
+    When equipment "101" is retrieved
+    Then the record contains ID "101"
     And the record contains name "Canon EOS R7"
     And the record contains type "Camera"
     And the record contains status "AVAILABLE"

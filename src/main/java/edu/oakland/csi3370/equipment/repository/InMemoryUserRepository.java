@@ -1,14 +1,14 @@
 package edu.oakland.csi3370.equipment.repository;
 
-import edu.oakland.csi3370.equipment.domain.User;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-//Keeps users in memory while the application runs.
+import edu.oakland.csi3370.equipment.domain.User;
 
+//Keeps users in memory while the application runs.
 public class InMemoryUserRepository implements IUserRepository {
 
     private final Map<Long, User> usersById = new LinkedHashMap<>();

@@ -1,9 +1,13 @@
 package edu.oakland.csi3370.equipment.repository;
 
+import java.time.LocalDate;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
 import edu.oakland.csi3370.equipment.domain.Checkout;
 import edu.oakland.csi3370.equipment.domain.Equipment;
@@ -11,9 +15,6 @@ import edu.oakland.csi3370.equipment.domain.EquipmentStatus;
 import edu.oakland.csi3370.equipment.domain.Faculty;
 import edu.oakland.csi3370.equipment.domain.Reservation;
 import edu.oakland.csi3370.equipment.domain.Student;
-import java.time.LocalDate;
-import java.util.List;
-import org.junit.jupiter.api.Test;
 
 class InMemoryRepositoriesTest {
 

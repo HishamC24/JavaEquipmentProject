@@ -1,8 +1,9 @@
 package edu.oakland.csi3370.equipment.repository;
 
-import edu.oakland.csi3370.equipment.domain.Equipment;
 import java.util.List;
 import java.util.Optional;
+
+import edu.oakland.csi3370.equipment.domain.Equipment;
 
 public interface IEquipmentRepository {
 
@@ -11,6 +12,7 @@ public interface IEquipmentRepository {
     Equipment save(Equipment equipment);
 
     List<Equipment> findAll();
+
     List<Equipment> findByType(String type);
 
     boolean existsById(Long id);

@@ -12,8 +12,8 @@ public class ReservationLimitPolicy {
     private final int staffLoanDays;
 
     public ReservationLimitPolicy(int studentMaxActive, int studentLoanDays,
-                                  int facultyMaxActive, int facultyLoanDays,
-                                  int staffMaxActive, int staffLoanDays) {
+            int facultyMaxActive, int facultyLoanDays,
+            int staffMaxActive, int staffLoanDays) {
         this.studentMaxActive = studentMaxActive;
         this.studentLoanDays = studentLoanDays;
         this.facultyMaxActive = facultyMaxActive;
@@ -24,17 +24,23 @@ public class ReservationLimitPolicy {
 
     public int getMaxActive(Role role) {
         return switch (role) {
-            case STUDENT -> studentMaxActive;
-            case FACULTY -> facultyMaxActive;
-            case STAFF -> staffMaxActive;
+            case STUDENT ->
+                studentMaxActive;
+            case FACULTY ->
+                facultyMaxActive;
+            case STAFF ->
+                staffMaxActive;
         };
     }
 
     public int getLoanDays(Role role) {
         return switch (role) {
-            case STUDENT -> studentLoanDays;
-            case FACULTY -> facultyLoanDays;
-            case STAFF -> staffLoanDays;
+            case STUDENT ->
+                studentLoanDays;
+            case FACULTY ->
+                facultyLoanDays;
+            case STAFF ->
+                staffLoanDays;
         };
     }
 

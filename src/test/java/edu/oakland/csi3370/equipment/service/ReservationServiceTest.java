@@ -1,12 +1,24 @@
 package edu.oakland.csi3370.equipment.service;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import static org.mockito.ArgumentMatchers.any;
+import org.mockito.Mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import edu.oakland.csi3370.equipment.domain.Checkout;
 import edu.oakland.csi3370.equipment.domain.Equipment;
@@ -23,18 +35,6 @@ import edu.oakland.csi3370.equipment.repository.ICheckoutRepository;
 import edu.oakland.csi3370.equipment.repository.IEquipmentRepository;
 import edu.oakland.csi3370.equipment.repository.IReservationRepository;
 import edu.oakland.csi3370.equipment.repository.IUserRepository;
-import java.time.Clock;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.util.List;
-import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import edu.oakland.csi3370.equipment.exception.UnauthorizedOperationException;
 
 @ExtendWith(MockitoExtension.class)
 class ReservationServiceTest {
@@ -65,7 +65,6 @@ class ReservationServiceTest {
                 userRepository, checkoutRepository, notificationService, policy, fixedClock);
         student = new Student(USER_ID, "Stu Dent", "stu@oakland.edu");
     }
-
 
     private Checkout someCheckout() {
         Equipment other = new Equipment(900L, "Other", "Camera", EquipmentStatus.CHECKED_OUT);
@@ -221,7 +220,6 @@ class ReservationServiceTest {
     }
 
     // ------------------------------------------------------------ get / cancel
-
     private static final Long RESERVATION_ID = 5L;
 
     @Test

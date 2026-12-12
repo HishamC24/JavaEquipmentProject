@@ -5,14 +5,15 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
 import edu.oakland.csi3370.equipment.domain.EquipmentStatus;
 import edu.oakland.csi3370.equipment.domain.Reservation;
 import edu.oakland.csi3370.equipment.exception.BusinessRuleException;
-import org.junit.jupiter.api.Test;
 
 /**
- * Checks that the hand-wired objects work together end to end (in memory, no database).
+ * Checks that the hand-wired objects work together end to end (in memory, no
+ * database).
  */
 class EquipmentReservationApplicationTest {
 

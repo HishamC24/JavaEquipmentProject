@@ -1,13 +1,13 @@
 package edu.oakland.csi3370.equipment.repository;
 
-import edu.oakland.csi3370.equipment.domain.Checkout;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-//Keeps checkouts in memory while the application runs and gives each new 
+import edu.oakland.csi3370.equipment.domain.Checkout;
 
+//Keeps checkouts in memory while the application runs and gives each new 
 public class InMemoryCheckoutRepository implements ICheckoutRepository {
 
     private final Map<Long, Checkout> checkoutsById = new LinkedHashMap<>();

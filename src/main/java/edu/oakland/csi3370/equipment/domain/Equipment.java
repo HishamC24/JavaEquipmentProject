@@ -19,7 +19,8 @@ public class Equipment {
     @Enumerated(EnumType.STRING)
     private EquipmentStatus status;
 
-    protected Equipment() { }
+    protected Equipment() {
+    }
 
     public Equipment(Long equipmentId, String name, String type, EquipmentStatus status) {
         this.equipmentId = equipmentId;
@@ -28,13 +29,33 @@ public class Equipment {
         this.status = status;
     }
 
-    public Long getEquipmentId() { return equipmentId; }
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-    public String getType() { return type; }
-    public void setType(String type) { this.type = type; }
-    public EquipmentStatus getStatus() { return status; }
-    public void setStatus(EquipmentStatus status) { this.status = status; }
+    public Long getEquipmentId() {
+        return equipmentId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public EquipmentStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(EquipmentStatus status) {
+        this.status = status;
+    }
 
     public boolean isAvailable() {
         return status == EquipmentStatus.AVAILABLE;

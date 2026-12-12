@@ -2,7 +2,6 @@ package edu.oakland.csi3370.equipment.repository;
 
 import java.lang.reflect.Field;
 
-
 final class GeneratedIds {
 
     private GeneratedIds() {

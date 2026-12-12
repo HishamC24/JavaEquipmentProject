@@ -1,5 +1,12 @@
 package edu.oakland.csi3370.equipment.service;
 
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import edu.oakland.csi3370.equipment.domain.Equipment;
 import edu.oakland.csi3370.equipment.domain.EquipmentStatus;
 import edu.oakland.csi3370.equipment.domain.Reservation;
@@ -13,12 +20,7 @@ import edu.oakland.csi3370.equipment.repository.ICheckoutRepository;
 import edu.oakland.csi3370.equipment.repository.IEquipmentRepository;
 import edu.oakland.csi3370.equipment.repository.IReservationRepository;
 import edu.oakland.csi3370.equipment.repository.IUserRepository;
-import java.time.Clock;
-import java.time.LocalDate;
-import java.util.List;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
+import edu.oakland.csi3370.equipment.exception.UnauthorizedOperationException;
 /**
  * FR-8 Create Reservation, plus looking up and cancelling reservations (used by the REST API).
  */
@@ -81,7 +83,9 @@ public class ReservationService {
         return saved;
     }
 
-    /** Active reservations for one user (shown on the UI's My Items tab). */
+    /**
+     * Active reservations for one user (shown on the UI's My Items tab).
+     */
     @Transactional(readOnly = true)
     public List<Reservation> getUserReservations(Long userId) {
         return reservationRepository.findActiveByUserId(userId);

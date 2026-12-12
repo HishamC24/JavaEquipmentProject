@@ -4,11 +4,11 @@ Feature: FR-2 View User Activity
   So that I can track the equipment I have reserved or currently hold
 
   Scenario: View current reservations and active checkouts
-    Given a user has 1 active reservation for equipment "EQ-101"
-    And the user has 1 active checkout for equipment "EQ-204"
+    Given a user has 1 active reservation for equipment "101"
+    And the user has 1 active checkout for equipment “104"
     When the user requests their current activity
-    Then the response includes the active reservation for "EQ-101"
-    And the response includes the active checkout for "EQ-204"
+    Then the response includes the active reservation for "101"
+    And the response includes the active checkout for "104"
 
   Scenario: View user activity when none exist
     Given a user has no current reservations and no active checkouts
